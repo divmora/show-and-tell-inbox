@@ -1,0 +1,9 @@
+.git
+bin/
+dist/
+data/
+*.out
+.env
+.env.*
+*.pem
+*.key

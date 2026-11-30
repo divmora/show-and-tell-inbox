@@ -1,0 +1,14 @@
+bin/
+dist/
+data/
+*.test
+*.out
+coverage.html
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.env
+.env.*
+*.pem
+*.key

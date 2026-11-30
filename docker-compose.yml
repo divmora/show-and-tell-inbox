@@ -1,0 +1,36 @@
+# Local evaluation: Inbox + PostgreSQL. Set INBOX_ADMIN_TOKEN and INBOX_SECRET
+# (32+ characters) in a .env file next to this one, then `docker compose up`.
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: inbox
+      POSTGRES_PASSWORD: inbox
+      POSTGRES_DB: inbox
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "inbox"]
+      interval: 5s
+      retries: 10
+
+  inbox:
+    build: .
+    image: ghcr.io/divmora/show-and-tell-inbox:dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      INBOX_DATABASE_URL: postgres://inbox:inbox@postgres:5432/inbox?sslmode=disable
+      INBOX_PUBLIC_URL: ${INBOX_PUBLIC_URL:-http://localhost:8080}
+      INBOX_ADMIN_TOKEN: ${INBOX_ADMIN_TOKEN:?set INBOX_ADMIN_TOKEN}
+      INBOX_SECRET: ${INBOX_SECRET:?set INBOX_SECRET (32+ characters)}
+      INBOX_LICENSE_KEY: ${INBOX_LICENSE_KEY:-}
+    volumes:
+      - recordings:/data
+
+volumes:
+  pgdata:
+  recordings:
